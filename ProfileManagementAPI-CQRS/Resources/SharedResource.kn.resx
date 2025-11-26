@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+
+	<data name="UserListError" xml:space="preserve">
+    <value>ಬಳಕೆದಾರರ ಪಟ್ಟಿಯನ್ನು ಪಡೆಯುವಲ್ಲಿ ವಿಫಲವಾಗಿದೆ.</value>
+  </data>
+	<data name="UserNotFound" xml:space="preserve">
+    <value>ಬಳಕೆದಾರರು ಕಂಡುಬಂದಿಲ್ಲ.</value>
+  </data>
+	<data name="UserCreateFailed" xml:space="preserve">
+    <value>ಬಳಕೆದಾರರನ್ನು ರಚಿಸುವಲ್ಲಿ ವಿಫಲವಾಗಿದೆ.</value>
+  </data>
+	<data name="UserCreated" xml:space="preserve">
+    <value>ಬಳಕೆದಾರರು ಯಶಸ್ವಿಯಾಗಿ ರಚಿಸಲ್ಪಟ್ಟಿದ್ದಾರೆ.</value>
+  </data>
+	<data name="UserUpdateFailed" xml:space="preserve">
+    <value>ಬಳಕೆದಾರರನ್ನು ನವೀಕರಿಸುವಲ್ಲಿ ವಿಫಲವಾಗಿದೆ.</value>
+  </data>
+	<data name="UserUpdated" xml:space="preserve">
+    <value>ಬಳಕೆದಾರರು ಯಶಸ್ವಿಯಾಗಿ ನವೀಕರಿಸಲ್ಪಟ್ಟಿದ್ದಾರೆ.</value>
+  </data>
+	<data name="UserDeleted" xml:space="preserve">
+    <value>ಬಳಕೆದಾರರು ಯಶಸ್ವಿಯಾಗಿ ಅಳಿಸಲ್ಪಟ್ಟಿದ್ದಾರೆ.</value>
+  </data>
+	<data name="PasswordChangeFailed" xml:space="preserve">
+    <value>ಪಾಸ್ವರ್ಡ್ ಬದಲಾಯಿಸುವಲ್ಲಿ ವಿಫಲವಾಗಿದೆ.</value>
+  </data>
+	<data name="PasswordChanged" xml:space="preserve">
+    <value>ಪಾಸ್ವರ್ಡ್ ಯಶಸ್ವಿಯಾಗಿ ಬದಲಾಯಿಸಲಾಗಿದೆ.</value>
+  </data>
+
+</root>

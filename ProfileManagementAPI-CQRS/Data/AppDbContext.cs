@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using ProfileManagementAPI_CQRS.Models;
-using ProfileManagementAPI_CQRS.Models;
 
 namespace ProfileManagementAPI_CQRS.Data
 {

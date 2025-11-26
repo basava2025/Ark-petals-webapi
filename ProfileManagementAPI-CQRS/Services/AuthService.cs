@@ -1,12 +1,11 @@
-﻿using ProfileManagementAPI_CQRS.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.IdentityModel.Tokens;
+using ProfileManagementAPI_CQRS.Data;
 using ProfileManagementAPI_CQRS.Models;
-using ProfileManagementAPI_CQRS.Commands.Handlers;
-using ProfileManagementAPI_CQRS.Commands.Models;
-using Microsoft.EntityFrameworkCore;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using Microsoft.IdentityModel.Tokens;
 
 namespace ProfileManagementAPI_CQRS.Services
 {
@@ -14,68 +13,81 @@ namespace ProfileManagementAPI_CQRS.Services
     {
         private readonly AppDbContext _context;
         private readonly IConfiguration _config;
-        private readonly IUserCommandHandler _commandHandler;
 
-        public AuthService(AppDbContext context, IConfiguration config, IUserCommandHandler commandHandler)
+        public AuthService(AppDbContext context, IConfiguration config)
         {
             _context = context;
             _config = config;
-            _commandHandler = commandHandler;
         }
 
-        public async Task<(bool success, string message)> Register(User user)
+        // REGISTER USER
+        public async Task<(bool success, string message)> Register(RegisterRequest request)
         {
-            var command = new CreateUserCommand
+            var existing = await _context.Users
+                .FirstOrDefaultAsync(x => x.Username == request.Username || x.Email == request.Email);
+
+            if (existing != null)
+                return (false, "Username already exists");
+
+            // hash password
+            string hashedPassword = BCrypt.Net.BCrypt.HashPassword(request.Password);
+
+            var user = new User
             {
-                Name = user.Name,
-                Age = user.Age,
-                Email = user.Email,
-                Username = user.Username,
-                Password = user.PasswordHash
+                Name = request.Name,
+                Age = request.Age,
+                Email = request.Email,
+                Username = request.Username,
+                PasswordHash = hashedPassword,
+                CreatedAt = DateTime.UtcNow
             };
 
-            var result = await _commandHandler.HandleAsync(command);
-            return (result.Success, result.Message);
+            _context.Users.Add(user);
+            await _context.SaveChangesAsync();
+
+            return (true, "User created successfully");
         }
 
+        // LOGIN USER
         public async Task<(bool success, object response)> Login(string emailOrUsername, string password)
         {
-            var user = await _context.Users.FirstOrDefaultAsync(u =>
-                u.Email == emailOrUsername || u.Username == emailOrUsername);
+            var user = await _context.Users
+                .FirstOrDefaultAsync(u =>
+                    u.Username == emailOrUsername || u.Email == emailOrUsername);
 
-            if (user == null || !BCrypt.Net.BCrypt.Verify(password, user.PasswordHash))
+            if (user == null)
                 return (false, new { error = "Invalid credentials" });
 
-            var token = GenerateJwtToken(user);
-            return (true, new
-            {
-                token = token,
-                expires_in_seconds = 3600,
-                user = new { user.UserId, user.Name, user.Email, user.Username }
-            });
+            bool isPasswordCorrect = BCrypt.Net.BCrypt.Verify(password, user.PasswordHash);
+
+            if (!isPasswordCorrect)
+                return (false, new { error = "Invalid credentials" });
+
+            string token = GenerateJwtToken(user);
+
+            return (true, new { token });
         }
 
+        // JWT GENERATION
         private string GenerateJwtToken(User user)
         {
-            var tokenHandler = new JwtSecurityTokenHandler();
-            var keyString = _config["Jwt:Key"] ?? "DefaultFallbackKeyMinimum32CharactersLong!";
-            var key = Encoding.ASCII.GetBytes(keyString);
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]));
+            var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
-            var tokenDescriptor = new SecurityTokenDescriptor
+            var claims = new[]
             {
-                Subject = new ClaimsIdentity(new[]
-                {
-                    new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
-                    new Claim(ClaimTypes.Name, user.Username),
-                    new Claim(ClaimTypes.Email, user.Email)
-                }),
-                Expires = DateTime.UtcNow.AddSeconds(3600),
-                SigningCredentials = new SigningCredentials(
-                    new SymmetricSecurityKey(key),
-                    SecurityAlgorithms.HmacSha256Signature)
+                new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
+                new Claim(ClaimTypes.Name, user.Username),
+                new Claim(ClaimTypes.Email, user.Email)
             };
-            var token = tokenHandler.CreateToken(tokenDescriptor);
-            return tokenHandler.WriteToken(token);
+
+            var token = new JwtSecurityToken(
+                claims: claims,
+                expires: DateTime.UtcNow.AddHours(2),
+                signingCredentials: creds
+            );
+
+            return new JwtSecurityTokenHandler().WriteToken(token);
         }
     }
 }

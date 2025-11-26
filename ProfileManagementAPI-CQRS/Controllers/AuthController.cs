@@ -15,20 +15,28 @@ namespace ProfileManagementAPI_CQRS.Controllers
             _authService = authService;
         }
 
+        // REGISTER
         [HttpPost("register")]
-        public async Task<IActionResult> Register([FromBody] User user)
+        public async Task<IActionResult> Register([FromBody] RegisterRequest request)
         {
-            var (success, message) = await _authService.Register(user);
+            if (request == null)
+                return BadRequest(new { error = "Invalid request" });
+
+            var (success, message) = await _authService.Register(request);
 
             if (!success)
                 return BadRequest(new { error = message });
 
-            return Ok(new { message = message });
+            return Ok(new { message });
         }
 
+        // LOGIN
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequest request)
         {
+            if (request == null)
+                return BadRequest(new { error = "Invalid request" });
+
             var (success, response) = await _authService.Login(request.EmailOrUsername, request.Password);
 
             if (!success)

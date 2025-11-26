@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace ProfileManagementAPI_CQRS.Models
 {
@@ -19,7 +20,7 @@ namespace ProfileManagementAPI_CQRS.Models
         [Required, StringLength(50)]
         public string Username { get; set; } = string.Empty;
 
-        [Required]
+        [JsonIgnore]  // <----------- IMPORTANT
         public string PasswordHash { get; set; } = string.Empty;
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
