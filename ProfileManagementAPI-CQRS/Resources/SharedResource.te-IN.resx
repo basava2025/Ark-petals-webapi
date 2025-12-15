@@ -1,0 +1,43 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>2.0</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+
+	<data name="UserNotFound">
+		<value>వినియోగదారు కనబడలేదు</value>
+	</data>
+	<data name="UserCreated">
+		<value>వినియోగదారు విజయవంతంగా సృష్టించబడ్డాడు</value>
+	</data>
+	<data name="UserDeleted">
+		<value>వినియోగదారు విజయవంతంగా తొలగించబడ్డాడు</value>
+	</data>
+	<data name="PasswordChanged">
+		<value>పాస్‌వర్డ్ విజయవంతంగా మార్చబడింది</value>
+	</data>
+	<data name="PasswordChangeFailed">
+		<value>పాస్‌వర్డ్ మార్చడం విఫలమైంది</value>
+	</data>
+	<data name="UserCreateFailed">
+		<value>వినియోగదారుని సృష్టించడం విఫలమైంది</value>
+	</data>
+	<data name="UserUpdateFailed">
+		<value>వినియోగదారు నవీకరణ విఫలమైంది</value>
+	</data>
+	<data name="UserDeleteFailed">
+		<value>వినియోగదారుని తొలగించడం విఫలమైంది</value>
+	</data>
+	<data name="ServerError">
+		<value>సర్వర్ లోపం సంభవించింది</value>
+	</data>
+</root>

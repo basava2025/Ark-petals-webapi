@@ -1,0 +1,43 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>2.0</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+
+	<data name="UserNotFound">
+		<value>उपयोगकर्ता नहीं मिला</value>
+	</data>
+	<data name="UserCreated">
+		<value>उपयोगकर्ता सफलतापूर्वक बनाया गया</value>
+	</data>
+	<data name="UserDeleted">
+		<value>उपयोगकर्ता सफलतापूर्वक हटाया गया</value>
+	</data>
+	<data name="PasswordChanged">
+		<value>पासवर्ड सफलतापूर्वक बदला गया</value>
+	</data>
+	<data name="PasswordChangeFailed">
+		<value>पासवर्ड बदलने में विफल</value>
+	</data>
+	<data name="UserCreateFailed">
+		<value>उपयोगकर्ता बनाने में विफल</value>
+	</data>
+	<data name="UserUpdateFailed">
+		<value>उपयोगकर्ता अद्यतन विफल</value>
+	</data>
+	<data name="UserDeleteFailed">
+		<value>उपयोगकर्ता हटाने में विफल</value>
+	</data>
+	<data name="ServerError">
+		<value>सर्वर त्रुटि हुई</value>
+	</data>
+</root>

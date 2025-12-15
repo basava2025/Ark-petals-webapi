@@ -1,5 +1,7 @@
 ﻿using System.Net;
+using Microsoft.Extensions.Localization;
 using Newtonsoft.Json;
+using ProfileManagementAPI_CQRS.Resources;
 
 namespace ProfileManagementAPI_CQRS.Middleware
 {
@@ -7,11 +9,16 @@ namespace ProfileManagementAPI_CQRS.Middleware
     {
         private readonly RequestDelegate _next;
         private readonly ILogger<ErrorHandlingMiddleware> _logger;
+        private readonly IStringLocalizer<SharedResource> _localizer;
 
-        public ErrorHandlingMiddleware(RequestDelegate next, ILogger<ErrorHandlingMiddleware> logger)
+        public ErrorHandlingMiddleware(
+            RequestDelegate next,
+            ILogger<ErrorHandlingMiddleware> logger,
+            IStringLocalizer<SharedResource> localizer)
         {
             _next = next;
             _logger = logger;
+            _localizer = localizer;
         }
 
         public async Task Invoke(HttpContext context)
@@ -22,7 +29,7 @@ namespace ProfileManagementAPI_CQRS.Middleware
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Unhandled exception occurred.");
+                _logger.LogError(ex, "Unhandled exception");
 
                 context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
                 context.Response.ContentType = "application/json";
@@ -30,10 +37,12 @@ namespace ProfileManagementAPI_CQRS.Middleware
                 var errorResponse = new
                 {
                     status = 500,
-                    message = ex.Message
+                    error = _localizer["ServerError"].Value
                 };
 
-                await context.Response.WriteAsync(JsonConvert.SerializeObject(errorResponse));
+                await context.Response.WriteAsync(
+                    JsonConvert.SerializeObject(errorResponse)
+                );
             }
         }
     }

@@ -1,7 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Localization;
 using ProfileManagementAPI_CQRS.Data;
 using ProfileManagementAPI_CQRS.Queries.Models;
+using ProfileManagementAPI_CQRS.Resources;
 
 namespace ProfileManagementAPI_CQRS.Queries.Handlers
 {
@@ -9,25 +11,26 @@ namespace ProfileManagementAPI_CQRS.Queries.Handlers
     {
         private readonly AppDbContext _context;
         private readonly IMemoryCache _cache;
+        private readonly IStringLocalizer<SharedResource> _localizer;
 
-        public UserQueryHandler(AppDbContext context, IMemoryCache cache)
+        public UserQueryHandler(
+            AppDbContext context,
+            IMemoryCache cache,
+            IStringLocalizer<SharedResource> localizer)
         {
             _context = context;
             _cache = cache;
+            _localizer = localizer;
         }
 
-        // -------------------------
-        // GET ALL USERS – CACHED
-        // -------------------------
+        // GET ALL USERS
         public async Task<QueryResult> HandleAsync(GetAllUsersQuery query)
         {
             string cacheKey = "all_users";
 
-            // Return from cache if exists
-            if (_cache.TryGetValue(cacheKey, out object cachedUsers))
+            if (_cache.TryGetValue(cacheKey, out object? cachedUsers))
                 return QueryResult.SuccessResult(cachedUsers);
 
-            // Fetch from DB
             var users = await _context.Users
                 .Select(u => new
                 {
@@ -40,20 +43,17 @@ namespace ProfileManagementAPI_CQRS.Queries.Handlers
                 })
                 .ToListAsync();
 
-            // Save in cache for 5 minutes
             _cache.Set(cacheKey, users, TimeSpan.FromMinutes(5));
 
             return QueryResult.SuccessResult(users);
         }
 
-        // -------------------------
-        // GET USER BY ID – CACHED
-        // -------------------------
+        // GET USER BY ID
         public async Task<QueryResult> HandleAsync(GetUserByIdQuery query)
         {
             string cacheKey = $"user_{query.UserId}";
 
-            if (_cache.TryGetValue(cacheKey, out object cachedUser))
+            if (_cache.TryGetValue(cacheKey, out object? cachedUser))
                 return QueryResult.SuccessResult(cachedUser);
 
             var user = await _context.Users
@@ -70,21 +70,21 @@ namespace ProfileManagementAPI_CQRS.Queries.Handlers
                 .FirstOrDefaultAsync();
 
             if (user == null)
-                return QueryResult.FailureResult("User not found");
+            {
+                return QueryResult.FailureResult("UserNotFound"); // FIXED: Just key
+            }
 
             _cache.Set(cacheKey, user, TimeSpan.FromMinutes(5));
 
             return QueryResult.SuccessResult(user);
         }
 
-        // -------------------------------
-        // GET USER BY EMAIL – CACHED
-        // -------------------------------
+        // GET USER BY EMAIL
         public async Task<QueryResult> HandleAsync(GetUserByEmailQuery query)
         {
             string cacheKey = $"user_email_{query.Email}";
 
-            if (_cache.TryGetValue(cacheKey, out object cachedUser))
+            if (_cache.TryGetValue(cacheKey, out object? cachedUser))
                 return QueryResult.SuccessResult(cachedUser);
 
             var user = await _context.Users
@@ -101,21 +101,21 @@ namespace ProfileManagementAPI_CQRS.Queries.Handlers
                 .FirstOrDefaultAsync();
 
             if (user == null)
-                return QueryResult.FailureResult("User not found");
+            {
+                return QueryResult.FailureResult("UserNotFound"); // FIXED: Just key
+            }
 
             _cache.Set(cacheKey, user, TimeSpan.FromMinutes(5));
 
             return QueryResult.SuccessResult(user);
         }
 
-        // -------------------------------
-        // GET USER BY USERNAME – CACHED
-        // -------------------------------
+        // GET USER BY USERNAME
         public async Task<QueryResult> HandleAsync(GetUserByUsernameQuery query)
         {
             string cacheKey = $"user_username_{query.Username}";
 
-            if (_cache.TryGetValue(cacheKey, out object cachedUser))
+            if (_cache.TryGetValue(cacheKey, out object? cachedUser))
                 return QueryResult.SuccessResult(cachedUser);
 
             var user = await _context.Users
@@ -132,7 +132,9 @@ namespace ProfileManagementAPI_CQRS.Queries.Handlers
                 .FirstOrDefaultAsync();
 
             if (user == null)
-                return QueryResult.FailureResult("User not found");
+            {
+                return QueryResult.FailureResult("UserNotFound"); // FIXED: Just key
+            }
 
             _cache.Set(cacheKey, user, TimeSpan.FromMinutes(5));
 

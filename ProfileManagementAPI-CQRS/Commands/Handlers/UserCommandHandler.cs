@@ -1,7 +1,7 @@
-﻿using ProfileManagementAPI_CQRS.Commands.Models;
+﻿using Microsoft.EntityFrameworkCore;
+using ProfileManagementAPI_CQRS.Commands.Models;
 using ProfileManagementAPI_CQRS.Data;
 using ProfileManagementAPI_CQRS.Models;
-using Microsoft.EntityFrameworkCore;
 
 namespace ProfileManagementAPI_CQRS.Commands.Handlers
 {
@@ -14,15 +14,18 @@ namespace ProfileManagementAPI_CQRS.Commands.Handlers
             _context = context;
         }
 
+        // -------------------------------------------------
+        // ✅ CREATE USER
+        // -------------------------------------------------
         public async Task<CommandResult> HandleAsync(CreateUserCommand command)
         {
             try
             {
                 if (await _context.Users.AnyAsync(u => u.Email == command.Email))
-                    return CommandResult.FailureResult("Email already exists");
+                    return CommandResult.FailureResult("UserCreateFailed");
 
                 if (await _context.Users.AnyAsync(u => u.Username == command.Username))
-                    return CommandResult.FailureResult("Username already exists");
+                    return CommandResult.FailureResult("UserCreateFailed");
 
                 var user = new User
                 {
@@ -47,24 +50,28 @@ namespace ProfileManagementAPI_CQRS.Commands.Handlers
                     user.CreatedAt
                 };
 
-                return CommandResult.SuccessResult("User created successfully", userData, user.UserId);
+                return CommandResult.SuccessResult("UserCreated", userData, user.UserId);
             }
-            catch (Exception ex)
+            catch
             {
-                return CommandResult.FailureResult($"Error creating user: {ex.Message}");
+                return CommandResult.FailureResult("UserCreateFailed");
             }
         }
 
+        // -------------------------------------------------
+        // ✅ UPDATE USER
+        // -------------------------------------------------
         public async Task<CommandResult> HandleAsync(UpdateUserCommand command)
         {
             try
             {
                 var user = await _context.Users.FindAsync(command.UserId);
+
                 if (user == null)
-                    return CommandResult.FailureResult("User not found");
+                    return CommandResult.FailureResult("UserNotFound");
 
                 if (await _context.Users.AnyAsync(u => u.Email == command.Email && u.UserId != command.UserId))
-                    return CommandResult.FailureResult("Email already exists");
+                    return CommandResult.FailureResult("UserUpdateFailed");
 
                 user.Name = command.Name;
                 user.Age = command.Age;
@@ -81,49 +88,58 @@ namespace ProfileManagementAPI_CQRS.Commands.Handlers
                     user.Username
                 };
 
-                return CommandResult.SuccessResult("User updated successfully", userData);
+                return CommandResult.SuccessResult("UserUpdated", userData);
             }
-            catch (Exception ex)
+            catch
             {
-                return CommandResult.FailureResult($"Error updating user: {ex.Message}");
+                return CommandResult.FailureResult("UserUpdateFailed");
             }
         }
 
+        // -------------------------------------------------
+        // ✅ DELETE USER
+        // -------------------------------------------------
         public async Task<CommandResult> HandleAsync(DeleteUserCommand command)
         {
             try
             {
                 var user = await _context.Users.FindAsync(command.UserId);
+
                 if (user == null)
-                    return CommandResult.FailureResult("User not found");
+                    return CommandResult.FailureResult("UserNotFound");
 
                 _context.Users.Remove(user);
                 await _context.SaveChangesAsync();
 
-                return CommandResult.SuccessResult("User deleted successfully");
+                return CommandResult.SuccessResult("UserDeleted");
             }
-            catch (Exception ex)
+            catch
             {
-                return CommandResult.FailureResult($"Error deleting user: {ex.Message}");
+                // ✅ FIXED: correct delete failure key
+                return CommandResult.FailureResult("UserDeleteFailed");
             }
         }
 
+        // -------------------------------------------------
+        // ✅ CHANGE PASSWORD
+        // -------------------------------------------------
         public async Task<CommandResult> HandleAsync(ChangePasswordCommand command)
         {
             try
             {
                 var user = await _context.Users.FindAsync(command.UserId);
+
                 if (user == null)
-                    return CommandResult.FailureResult("User not found");
+                    return CommandResult.FailureResult("UserNotFound");
 
                 user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(command.NewPassword);
                 await _context.SaveChangesAsync();
 
-                return CommandResult.SuccessResult("Password changed successfully");
+                return CommandResult.SuccessResult("PasswordChanged");
             }
-            catch (Exception ex)
+            catch
             {
-                return CommandResult.FailureResult($"Error changing password: {ex.Message}");
+                return CommandResult.FailureResult("PasswordChangeFailed");
             }
         }
     }

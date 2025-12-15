@@ -1,7 +1,5 @@
-using Serilog;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Localization;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using ProfileManagementAPI_CQRS.Commands.Handlers;
@@ -9,6 +7,7 @@ using ProfileManagementAPI_CQRS.Data;
 using ProfileManagementAPI_CQRS.Middleware;
 using ProfileManagementAPI_CQRS.Queries.Handlers;
 using ProfileManagementAPI_CQRS.Services;
+using Serilog;
 using System.Globalization;
 using System.Text;
 
@@ -20,67 +19,82 @@ Log.Logger = new LoggerConfiguration()
 var builder = WebApplication.CreateBuilder(args);
 builder.Host.UseSerilog();
 
-// Add Controllers
+// Controllers
 builder.Services.AddControllers();
 
-// Add Memory Cache
+// Memory Cache
 builder.Services.AddMemoryCache();
 
-// MySQL Database Configuration
+// DB
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseMySql(
         builder.Configuration.GetConnectionString("DefaultConnection"),
         new MySqlServerVersion(new Version(8, 0, 34))
     ));
 
-// JWT Authentication
+// JWT
 var key = builder.Configuration["Jwt:Key"] ?? "DefaultFallbackKeyMinimum32CharactersLong!";
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
     {
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = false,
-            ValidateAudience = false,
-            ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(key))
-        };
-    });
+        ValidateIssuer = false,
+        ValidateAudience = false,
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(key))
+    };
+});
 
-// ADD LOCALIZATION SERVICE (STEP 4.3)
+// ✅ REAL WORKING LOCALIZATION
 builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 
-var supportedCultures = new[] { "en", "hi", "te" };
+var supportedCultures = new[]
+{
+    new CultureInfo("en"),
+    new CultureInfo("hi-IN"),
+    new CultureInfo("kn-IN"),
+    new CultureInfo("te-IN")
+};
 
 builder.Services.Configure<RequestLocalizationOptions>(options =>
 {
     options.DefaultRequestCulture = new Microsoft.AspNetCore.Localization.RequestCulture("en");
-    options.SupportedCultures = supportedCultures.Select(c => new CultureInfo(c)).ToList();
-    options.SupportedUICultures = supportedCultures.Select(c => new CultureInfo(c)).ToList();
+
+    // ❌ WRONG: new CultureInfo(1)
+    // ✔ FIXED: use actual supportedCultures list
+    options.SupportedCultures = supportedCultures;
+    options.SupportedUICultures = supportedCultures;
+
+    // Accept-Language header
+    options.RequestCultureProviders.Insert(0,
+        new Microsoft.AspNetCore.Localization.AcceptLanguageHeaderRequestCultureProvider());
 });
 
-// Register CQRS handlers
+// CQRS
 builder.Services.AddScoped<IUserCommandHandler, UserCommandHandler>();
 builder.Services.AddScoped<IUserQueryHandler, UserQueryHandler>();
 
-// Register Services
+// Auth
 builder.Services.AddScoped<AuthService>();
 
-// Swagger + JWT Auth Support
+// Swagger + JWT
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
-    c.SwaggerDoc("v1", new OpenApiInfo { Title = "ProfileManagementAPI_CQRS", Version = "v1" });
+    c.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "ARK PETALS API",
+        Version = "v1"
+    });
 
-    // Add JWT support in Swagger
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Name = "Authorization",
         Type = SecuritySchemeType.Http,
         Scheme = "Bearer",
         BearerFormat = "JWT",
-        In = ParameterLocation.Header,
-        Description = "Enter token like: Bearer {your JWT token}"
+        In = ParameterLocation.Header
     });
 
     c.AddSecurityRequirement(new OpenApiSecurityRequirement
@@ -99,32 +113,29 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
-
 var app = builder.Build();
 
-// Swagger (Development Only)
+// Swagger
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
-
-// APPLY LOCALIZATION MIDDLEWARE
-var localizationOptions = app.Services.GetRequiredService<
-    Microsoft.Extensions.Options.IOptions<RequestLocalizationOptions>>().Value;
+// Localization middleware
+var localizationOptions = app.Services
+    .GetRequiredService<Microsoft.Extensions.Options.IOptions<RequestLocalizationOptions>>()
+    .Value;
 
 app.UseRequestLocalization(localizationOptions);
 
-// GLOBAL ERROR HANDLING MIDDLEWARE
+// Global Error Handling
 app.UseMiddleware<ErrorHandlingMiddleware>();
 
-// Auth Pipeline
+app.UseHttpsRedirection();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Map Controllers
 app.MapControllers();
-
 app.Run();
